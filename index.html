@@ -1,0 +1,309 @@
+<!doctype html>
+<html lang="uk">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>S‑Score: «Калькулятор» Справжньої Стратегії (R×C×B×F×T)</title>
+  <meta name="description" content="Онлайн-калькулятор S-Score для швидкої перевірки цілісності стратегії за формулою R×C×B×F×T та персональних рекомендацій." />
+  <style>
+    :root{--bg:#0b0f14;--card:#121821;--muted:#9db0c0;--text:#e9f1f7;--accent:#4fd1c5;--accent2:#60a5fa;--danger:#f87171;--ok:#34d399;--warn:#f59e0b}
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,"Apple Color Emoji","Segoe UI Emoji";background:var(--bg);color:var(--text)}
+    .wrap{max-width:1100px;margin:0 auto;padding:24px}
+    h1{font-size:clamp(24px,2.4vw,34px);margin:0 0 12px}
+    h2{font-size:clamp(18px,2vw,24px);margin:24px 0 12px}
+    p{color:var(--muted);line-height:1.6;margin:8px 0}
+    .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}
+    .card{background:var(--card);border:1px solid rgba(255,255,255,.06);border-radius:16px;padding:16px;box-shadow:0 6px 24px rgba(0,0,0,.25)}
+    .crit{display:grid;grid-template-columns:1fr 150px;gap:8px;align-items:center;margin:10px 0}
+    select, input, textarea{width:100%;padding:10px 12px;border-radius:10px;border:1px solid rgba(255,255,255,.12);background:#0f141b;color:var(--text)}
+    .row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+    .pill{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:999px;padding:6px 10px;font-size:12px;color:var(--muted)}
+    .progress{height:10px;border-radius:999px;background:rgba(255,255,255,.08);overflow:hidden}
+    .bar{height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2));width:0%}
+    .btn{appearance:none;border:0;border-radius:12px;padding:12px 16px;background:linear-gradient(90deg,var(--accent2),var(--accent));color:#05121a;font-weight:700;cursor:pointer}
+    .btn.secondary{background:transparent;color:var(--text);border:1px solid rgba(255,255,255,.2)}
+    .kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin:16px 0}
+    .kpi .item{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:14px;padding:12px}
+    .kpi h3{margin:0 0 6px;font-size:14px;color:var(--muted)}
+    .kpi .val{font-size:28px;font-weight:800}
+    .warn{color:var(--danger);font-weight:600}
+    .ok{color:var(--ok);font-weight:600}
+    .footer{margin:24px 0;color:var(--muted);font-size:12px}
+    .hint{font-size:13px;color:var(--muted)}
+    .divider{height:1px;background:rgba(255,255,255,.08);margin:20px 0}
+    .tag{display:inline-block;margin:2px 6px 2px 0;padding:.2rem .5rem;border-radius:999px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);font-size:12px;color:var(--muted)}
+    details{background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.06);border-radius:12px;padding:10px 12px}
+    summary{cursor:pointer}
+    .notice{font-size:12px;color:#a0aec0}
+    .right{margin-left:auto}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>«Калькулятор» Справжньої Стратегії — S‑Score (R×C×B×F×T)</h1>
+    <p>На отримане значення <strong>S</strong> можна дивитися як на <strong>грубу стартову оцінку ймовірності</strong> (на цей момент) реалізації вашої стратегії та досягнення цілей — це <em>комунікаційна інтерпретація індексу цілісності</em>, а не статистичний прогноз.</p>
+
+    <section class="card">
+      <h2>Ваш контекст (необов’язково)</h2>
+      <div class="grid">
+        <div class="crit"><label>Роль/посада</label><input id="role" placeholder="CEO, HRD, COO, ..."></div>
+        <div class="crit"><label>Компанія/галузь</label><input id="org" placeholder="Назва, галузь"></div>
+        <div class="crit"><label>Нотатка</label><input id="note" placeholder="Що важливо врахувати?"></div>
+      </div>
+    </section>
+
+    <div id="app" class="grid"></div>
+
+    <div class="divider"></div>
+
+    <section class="card">
+      <h2>Результат</h2>
+      <div class="kpi">
+        <div class="item"><h3>Бал S (цілісність)</h3><div id="sVal" class="val">0.00</div><div id="sLabel" class="notice"></div></div>
+        <div class="item"><h3>G = S^(1/5) (зрілість)</h3><div id="gVal" class="val">0.00</div><div id="gLabel" class="notice"></div></div>
+        <div class="item"><h3>Найслабший елемент</h3><div id="weakEl" class="val">—</div><div id="weakNote" class="notice"></div></div>
+      </div>
+      <div class="row">
+        <button class="btn" id="copyBtn">Скопіювати підсумок</button>
+        <button class="btn secondary" id="linkBtn">Посилання з результатом</button>
+        <button class="btn secondary" id="resetBtn">Скинути</button>
+        <button class="btn right" id="submitBtn" title="Надіслати оцінку організатору (необов’язково)">Надіслати організатору</button>
+      </div>
+      <p class="notice" id="submitHint">Надсилання вимкнено. Додайте URL вебдодатку Google Apps Script у змінну <code>ENDPOINT</code>, щоб увімкнути збір анонімної статистики.</p>
+    </section>
+
+    <div class="divider"></div>
+
+    <section class="card">
+      <h2>Рекомендації за найслабшим елементом</h2>
+      <div id="reco"></div>
+    </section>
+
+    <p class="footer">Примітка: інструмент працює локально у вашому браузері. За бажанням організатор може ввімкнути анонімний збір агрегованої статистики (див. кнопку «Надіслати організатору»).</p>
+  </div>
+
+<script>
+// ====== Конфігурація для організатора ======
+// Додайте URL вашого вебдодатку Google Apps Script (типу https://script.google.com/.../exec)
+const ENDPOINT = ""; // залиште порожнім, якщо не збираєте відповіді
+// ===========================================
+
+const SCALE_OPTIONS = [[0,'— 0'],[0.1,'скоріше ні 0.1'],[0.15,'частково 0.15'],[0.2,'так 0.2']];
+
+const ELEMENTS = [
+  { key:'R', name:'Reality Insight', color:'var(--accent)',
+    criteria:[
+      'PESTEL+: проаналізовано 10–15 драйверів у кожному вимірі',
+      'У кожному вимірі відібрано 2–3 найвпливовіших; класифіковано як константи/тренди/невизначеності',
+      'На базі невизначеностей сформовано 3–5 сценаріїв (включно з інерційним) у горизонтах 1/2/3/5 років',
+      'Оцінено ймовірності; обрано 2–3 ключові сценарії; виписані ключові ризики для них',
+      'Для ключових сценаріїв побудована карта стейкхолдерів і гіпотези їхньої поведінки'
+    ],
+    quick:'+0.2 за 30 днів: PESTEL+ огляд і 1‑сторінковий Reality Brief'
+  },
+  { key:'C', name:'Consequent Aims', color:'var(--accent2)',
+    criteria:[
+      'Система цінностей: 3–7 цінностей із поведінковими нормами/прикладами рішень',
+      'Місія: для кого і яку цінність створюємо; є поведінкові індикатори',
+      'Візія (маяк) і North Star‑метрика поза горизонтом',
+      'Цілі по сценаріях: 3–5 outcomes на кожен (або універсальний набір)',
+      'Метрики цілей: KPI з baseline і target‑діапазоном, пороги «критичного відхилення», leading/lagging'
+    ],
+    quick:'+0.2: зафіксувати North Star, 3–5 outcomes/сценарій і пороги тригерів'
+  },
+  { key:'B', name:'Barriers', color:'var(--danger)',
+    criteria:[
+      'Зовнішні існуючі перешкоди (сьогодні) — лише керовані нами, прив’язані до цілей/сценарію',
+      'Зовнішні майбутні ризики (в обраному сценарії) — лише з важелями нашого впливу',
+      'Внутрішні існуючі перешкоди (сьогодні) — у сфері нашого контролю',
+      'Внутрішні майбутні ризики (в обраному сценарії) — у сфері нашого контролю/впливу',
+      'Обрані 3–5 критичних перешкод із (1–4), кожна прив’язана до конкретної цілі'
+    ],
+    quick:'+0.2: відсіяти некеровані умови, затвердити топ‑3–5 керованих перешкод'
+  },
+  { key:'F', name:'Focused Efforts', color:'var(--ok)',
+    criteria:[
+      'Для кожного сценарію + пакета цілей сформульовано портфель фокусів зусиль',
+      'Портфель = 3–5–7 фокусів; кожен прив’язаний до бар’єра і цілі; описана механіка і очікуваний імпакт',
+      'Для КОЖНОГО бар’єра визначені відповідні фокуси, що логічно долають саме цей бар’єр/ризик',
+      'Відібрані фокуси забезпечують «ефект важеля» (Давид проти Голіафа)',
+      'Портфель підпорядковано правилу Парето: ~20% дій дають ~80% результату'
+    ],
+    quick:'+0.2: сфокусувати ≥60% ресурсу на топ‑3 фокусах'
+  },
+  { key:'T', name:'Tension (Execution) / Attention Capacity', color:'#f59e0b',
+    criteria:[
+      'Портфель проєктів під кожен фокус, деталізований до функцій: цілі, KPI, scope, DRI, терміни, залежності, ризики, сценарні варіанти',
+      'Портфель кросфункційних проєктів: end‑to‑end потоки, інтерфейси, RACI/DRI, спільні KPI',
+      'Стратегічний дашборд портфеля: статус, health (scope/cost/schedule/value), бар’єр, наступна дія, власник, термін, ескалація, WIP‑ліміти, сценарії',
+      'Моніторинг зовнішнього середовища: дешборд + система моніторингу (сигнали, джерела, частоти, відповідальні, тригери реакцій)',
+      'Система управління стратегією як портфелем: спринти і регулярні збори для огляду середовища, статусу портфеля, і корекцій/синхронізації'
+    ],
+    quick:'+0.2: запустити щомісячний Portfolio Sync і WBR із бордом «бар’єр → наступна дія»'
+  },
+];
+
+const state = { values: Array(25).fill(0) };
+
+function encodeState(){
+  // map 0->0, 0.1->1, 0.15->2, 0.2->3
+  const digits = state.values.map(v=> v>=0.19?3 : v>=0.149?2 : v>=0.09?1 : 0);
+  return digits.join('');
+}
+function decodeState(str){
+  const arr = str.trim().split('').map(ch => ch==='3'?0.2 : ch==='2'?0.15 : ch==='1'?0.1 : 0);
+  if(arr.length===25){ state.values = arr; }
+}
+
+function scoreElement(idx){
+  const start = idx*5; const end = start+5;
+  const sum = state.values.slice(start,end).reduce((a,b)=>a+b,0);
+  return +sum.toFixed(2);
+}
+
+function compute(){
+  const r = scoreElement(0), c = scoreElement(1), b = scoreElement(2), f = scoreElement(3), t = scoreElement(4);
+  const s = +(r*c*b*f*t).toFixed(4);
+  const g = +Math.pow(Math.max(s,0), 1/5).toFixed(3);
+  const labelS = s<0.30? 'Низька готовність (10–30%)' : s<0.60? 'Крихка (30–60%)' : s<0.80? 'Робоча (60–80%)' : 'Сильна (80–90%+)';
+  const labelG = g<0.45? 'Рання зрілість' : g<0.65? 'Середня' : g<0.85? 'Висока' : 'Дуже висока';
+  const arr=[r,c,b,f,t];
+  const minVal = Math.min(...arr);
+  const minIdx = arr.indexOf(minVal);
+  const weak = ELEMENTS[minIdx].key + ' — ' + ELEMENTS[minIdx].name;
+  return {r,c,b,f,t,s,g,labelS,labelG, weak, minIdx, minVal};
+}
+
+function render(){
+  const app = document.getElementById('app');
+  app.innerHTML='';
+  ELEMENTS.forEach((el,ei)=>{
+    const card=document.createElement('section');
+    card.className='card';
+    const title=`<h2>${el.key} — ${el.name}</h2>`;
+    const list=document.createElement('div');
+    el.criteria.forEach((text,ci)=>{
+      const idx=ei*5+ci;
+      const row=document.createElement('div');
+      row.className='crit';
+      const label=document.createElement('label');
+      label.textContent=text;
+      const select=document.createElement('select');
+      SCALE_OPTIONS.forEach(([val,txt])=>{
+        const opt=document.createElement('option');
+        opt.value=val; opt.textContent=txt; if(state.values[idx]===val) opt.selected=true; select.appendChild(opt);
+      });
+      select.addEventListener('change',()=>{ state.values[idx]=parseFloat(select.value); update(); });
+      row.appendChild(label); row.appendChild(select); list.appendChild(row);
+    });
+    const prog=document.createElement('div');
+    prog.innerHTML=`<div class="row"><span class="pill">Бал елемента</span><strong id="val-${el.key}">0.00</strong></div>
+      <div class="progress" aria-label="прогрес ${el.key}"><div id="bar-${el.key}" class="bar"></div></div>
+      <p class="hint">${el.quick}</p>`;
+    card.innerHTML = title; card.appendChild(list); card.appendChild(prog); app.appendChild(card);
+  });
+  update();
+  // endpoint hint
+  document.getElementById('submitHint').style.display = ENDPOINT ? 'none' : 'block';
+  document.getElementById('submitBtn').style.display = ENDPOINT ? 'inline-block' : 'none';
+}
+
+function renderReco(idx){
+  const box = document.getElementById('reco');
+  const maps=[
+    [
+      'Провести PESTEL+ огляд і зібрати 1‑сторінковий Reality Brief.',
+      'Визначити 2–3 ключові сценарії з ймовірностями і ризиками.',
+      'Побудувати карту стейкхолдерів із гіпотезами поведінки.'
+    ],
+    [
+      'Оновити/заземлити цінності та місію у поведінкові індикатори.',
+      'Сформулювати 3–5 outcomes на сценарій + target‑діапазони.',
+      'Ввести пороги критичних відхилень і тригери «переглянути/стоп».'
+    ],
+    [
+      'Відсіяти некеровані умови; залишити лише керовані бар’єри/ризики.',
+      'Скласти топ‑3–5 критичних перешкод з прив’язкою до цілей.',
+      'Задати для них ціну (грн/дні/клієнти) і пороги ескалації.'
+    ],
+    [
+      'Сформувати портфель 3–7 фокусів із механікою «як знімає бар’єр».',
+      'Сконцентрувати ≥60% ресурсу на топ‑3 (ефект важеля).',
+      'Прибрати low‑impact ініціативи (kill‑list).'
+    ],
+    [
+      'Завести стратегічний дашборд портфеля (статус→бар’єр→дія).',
+      'Запустити WBR/MBR і щомісячний Portfolio Sync.',
+      'Налаштувати моніторинг середовища і тригери реакцій.'
+    ]
+  ];
+  const names = ELEMENTS.map(e=> e.key+' — '+e.name);
+  box.innerHTML = `<p class="hint">Фокус: <strong>${names[idx]}</strong></p>` +
+    '<ul>' + maps[idx].map(x=>`<li>${x}</li>`).join('') + '</ul>';
+}
+
+function update(){
+  const {r,c,b,f,t,s,g,labelS,labelG,weak,minIdx,minVal} = compute();
+  document.getElementById('sVal').textContent = s.toFixed(2);
+  document.getElementById('gVal').textContent = g.toFixed(2);
+  const sLabel = document.getElementById('sLabel'); sLabel.textContent = labelS; sLabel.className = 'notice ' + (s<0.60? 'warn' : 'ok');
+  const gLabel = document.getElementById('gLabel'); gLabel.textContent = labelG; gLabel.className = 'notice ' + (g<0.65? 'warn' : 'ok');
+  document.getElementById('weakEl').textContent = weak;
+  document.getElementById('weakNote').textContent = minVal<0.40? 'Поріг < 0.40 — виправити спочатку' : 'OK, підсилюй далі';
+  // bars
+  const vals = {R:r,C:c,B:b,F:f,T:t};
+  Object.entries(vals).forEach(([k,v])=>{
+    const el=document.getElementById('val-'+k); if(el) el.textContent=v.toFixed(2);
+    const bar=document.getElementById('bar-'+k); if(bar) bar.style.width=(v*100)+'%';
+  });
+  // recommendations
+  renderReco(minIdx);
+  // update hash
+  location.replace('#'+encodeState());
+}
+
+async function submitToEndpoint(){
+  if(!ENDPOINT){ return; }
+  const {r,c,b,f,t,s,g,labelS,labelG,weak,minIdx,minVal} = compute();
+  const payload = {
+    ts: new Date().toISOString(),
+    role: document.getElementById('role').value.trim(),
+    org: document.getElementById('org').value.trim(),
+    note: document.getElementById('note').value.trim(),
+    r,c,b,f,t,s,g,labelS,labelG,weak,minIdx,minVal,
+    answers: encodeState()
+  };
+  const res = await fetch(ENDPOINT, { method:'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify(payload) });
+  if(res.ok){
+    const data = await res.json().catch(()=> ({}));
+    alert('Дякуємо! Відправлено організатору.' + (data && data.message? '\n'+data.message : ''));
+  }else{
+    alert('Не вдалося надіслати (перевірте ENDPOINT у коді).');
+  }
+}
+
+window.addEventListener('load',()=>{
+  if(location.hash && location.hash.slice(1).length===25){ decodeState(location.hash.slice(1)); }
+  render();
+});
+
+document.addEventListener('click', async (e)=>{
+  if(e.target.id==='resetBtn'){ state.values = Array(25).fill(0); render(); }
+  if(e.target.id==='copyBtn'){
+    const {r,c,b,f,t,s,g,labelS,labelG,weak} = compute();
+    const text = `S‑Score (R×C×B×F×T)\nR=${r.toFixed(2)}, C=${c.toFixed(2)}, B=${b.toFixed(2)}, F=${f.toFixed(2)}, T=${t.toFixed(2)}\nS=${s.toFixed(2)} (${labelS}), G=${g.toFixed(2)} (${labelG})\nНайслабший: ${weak}`;
+    try{ await navigator.clipboard.writeText(text); e.target.textContent='Скопійовано ✔'; setTimeout(()=>e.target.textContent='Скопіювати підсумок',1500);}catch{ alert(text); }
+  }
+  if(e.target.id==='linkBtn'){
+    const url = location.origin + location.pathname + '#' + encodeState();
+    try{ await navigator.clipboard.writeText(url); e.target.textContent='Посилання скопійовано ✔'; setTimeout(()=>e.target.textContent='Посилання з результатом',1500);}catch{ prompt('Посилання:', url); }
+  }
+  if(e.target.id==='submitBtn'){
+    await submitToEndpoint();
+  }
+});
+</script>
+</body>
+</html>

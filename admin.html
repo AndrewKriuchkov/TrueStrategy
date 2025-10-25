@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="uk">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>S‑Score: Агрегована статистика</title>
+  <style>
+    body{font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial;margin:2rem;color:#0b0f14}
+    label,input{font-size:14px}
+    .card{padding:1rem;border:1px solid #e5e7eb;border-radius:12px;margin:.5rem 0}
+    .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+    .k{font-size:12px;color:#6b7280}
+    h1{margin:0 0 .5rem}
+    .muted{color:#6b7280}
+  </style>
+</head>
+<body>
+  <h1>S‑Score — Агрегована статистика залу</h1>
+  <p class="muted">Вставте URL вашого Google Apps Script (web app) і натисніть «Оновити».</p>
+  <div class="card">
+    <label>Web App URL:
+      <input id="url" style="width:100%" placeholder="https://script.google.com/macros/s/....../exec">
+    </label>
+    <button onclick="load()">Оновити</button>
+  </div>
+  <div id="out" class="grid"></div>
+
+<script>
+async function load(){
+  const u = document.getElementById('url').value.trim();
+  if(!u) return;
+  const res = await fetch(u);
+  const j = await res.json();
+  const o = document.getElementById('out');
+  o.innerHTML = `
+    <div class="card"><div class="k">Опитано</div><div><strong>${j.count||0}</strong> учасників</div></div>
+    <div class="card"><div class="k">Середні бали</div>
+      <div>R=${(j.avg?.R||0).toFixed(2)}; C=${(j.avg?.C||0).toFixed(2)}; B=${(j.avg?.B||0).toFixed(2)}; F=${(j.avg?.F||0).toFixed(2)}; T=${(j.avg?.T||0).toFixed(2)}</div>
+      <div>S=${(j.avg?.S||0).toFixed(2)}; G=${(j.avg?.G||0).toFixed(2)}</div>
+    </div>
+    <div class="card"><div class="k">Найслабший елемент (кількість разів найнижчим)</div>
+      <div>R=${j.weakest?.R||0}; C=${j.weakest?.C||0}; B=${j.weakest?.B||0}; F=${j.weakest?.F||0}; T=${j.weakest?.T||0}</div>
+    </div>
+  `;
+}
+</script>
+</body>
+</html>
