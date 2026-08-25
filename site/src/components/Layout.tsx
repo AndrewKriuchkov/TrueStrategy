@@ -1,0 +1,17 @@
+import { Outlet } from 'react-router-dom'
+import Header from './Header'
+import Footer from './Footer'
+import PrototypeBanner from './PrototypeBanner'
+
+export default function Layout() {
+  return (
+    <div className="flex min-h-screen flex-col">
+      <PrototypeBanner />
+      <Header />
+      <main id="main" className="flex-1">
+        <Outlet />
+      </main>
+      <Footer />
+    </div>
+  )
+}
